@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Download } from 'lucide-react';
+import { ChevronRight, Download } from 'lucide-react';
 import { ShiftCard } from '@/components/app/shift-card';
 import type { Shift } from '@/components/app/shift-card';
 import { Badge } from '@/components/ui/badge';
@@ -97,52 +97,65 @@ export default function MyShifts({
                             <li
                                 key={schedule.id}
                                 className={cn(
-                                    'flex flex-wrap items-center justify-between gap-2 border-l-4 p-4',
+                                    'flex flex-wrap items-stretch border-l-4 sm:flex-nowrap',
                                     schedule.myShifts > 0
                                         ? 'border-l-primary'
                                         : 'border-l-transparent',
                                 )}
                             >
-                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                    <Link
-                                        href={showSchedule(schedule.id)}
-                                        className={cn(
-                                            'min-h-11 content-center underline-offset-4 hover:underline',
-                                            schedule.myShifts > 0
-                                                ? 'font-semibold'
-                                                : 'font-medium text-muted-foreground',
-                                        )}
-                                    >
-                                        {formatDate(
-                                            `${schedule.startsOn}T12:00:00Z`,
-                                        )}{' '}
-                                        –{' '}
-                                        {formatDate(
-                                            `${schedule.endsOn}T12:00:00Z`,
-                                        )}
-                                    </Link>
-                                    {schedule.myShifts > 0 ? (
-                                        <Badge>
-                                            Está escalado ·{' '}
-                                            {schedule.myShifts === 1
-                                                ? '1 turno'
-                                                : `${schedule.myShifts} turnos`}
-                                        </Badge>
-                                    ) : (
-                                        <Badge variant="outline">
-                                            Sem turnos seus
-                                        </Badge>
-                                    )}
-                                </div>
+                                <Link
+                                    href={showSchedule(schedule.id)}
+                                    className="group flex min-h-16 flex-1 items-center gap-3 p-4 transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none"
+                                >
+                                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                                        <span
+                                            className={cn(
+                                                schedule.myShifts > 0
+                                                    ? 'font-semibold'
+                                                    : 'font-medium',
+                                            )}
+                                        >
+                                            {formatDate(
+                                                `${schedule.startsOn}T12:00:00Z`,
+                                            )}{' '}
+                                            –{' '}
+                                            {formatDate(
+                                                `${schedule.endsOn}T12:00:00Z`,
+                                            )}
+                                        </span>
+                                        <span>
+                                            {schedule.myShifts > 0 ? (
+                                                <Badge>
+                                                    Está escalado ·{' '}
+                                                    {schedule.myShifts === 1
+                                                        ? '1 turno'
+                                                        : `${schedule.myShifts} turnos`}
+                                                </Badge>
+                                            ) : (
+                                                <Badge variant="outline">
+                                                    Sem turnos seus
+                                                </Badge>
+                                            )}
+                                        </span>
+                                    </div>
+                                    <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
+                                        Ver escala
+                                        <ChevronRight
+                                            className="size-4 transition-transform group-hover:translate-x-0.5"
+                                            aria-hidden="true"
+                                        />
+                                    </span>
+                                </Link>
                                 <a
                                     href={schedulePdf(schedule.id).url}
-                                    className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary underline underline-offset-4"
+                                    aria-label={`Descarregar PDF da escala de ${formatDate(`${schedule.startsOn}T12:00:00Z`)}`}
+                                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 border-t px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground sm:w-auto sm:border-t-0 sm:border-l"
                                 >
                                     <Download
                                         className="size-4"
                                         aria-hidden="true"
                                     />
-                                    Descarregar PDF
+                                    PDF
                                 </a>
                             </li>
                         ))}
