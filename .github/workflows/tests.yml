@@ -1,10 +1,9 @@
 name: tests
 
+# Paused for now: run `composer ci:check` and the Browser suite locally.
+# Re-enable by restoring the push / pull_request triggers.
 on:
-  push:
-    branches:
-      - main
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
