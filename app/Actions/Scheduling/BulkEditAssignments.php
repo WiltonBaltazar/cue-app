@@ -8,7 +8,6 @@ use App\Domain\Scheduling\SchedulingContextLoader;
 use App\Models\Assignment;
 use App\Models\Schedule;
 use App\Models\User;
-use App\Notifications\AssignmentChanged;
 use App\Support\ShiftDescription;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +26,7 @@ class BulkEditAssignments
         private RemoveAssignment $remove,
         private SchedulingContextLoader $loader,
         private ScheduleGenerator $generator,
+        private ScheduleChanges $changes,
     ) {}
 
     /**
@@ -111,12 +111,12 @@ class BulkEditAssignments
 
         if ($published) {
             foreach ($removed as $entry) {
-                $entry['volunteer']->user?->notify(new AssignmentChanged(false, $entry['shift']));
+                $this->changes->record($schedule, $entry['volunteer']->user, false, $entry['shift']);
             }
 
             foreach ($created as $assignment) {
                 $assignment->load(['event', 'position.teamRole', 'volunteer.user']);
-                $assignment->volunteer->user?->notify(new AssignmentChanged(true, ShiftDescription::of($assignment)));
+                $this->changes->record($schedule, $assignment->volunteer->user, true, ShiftDescription::of($assignment));
             }
         }
 

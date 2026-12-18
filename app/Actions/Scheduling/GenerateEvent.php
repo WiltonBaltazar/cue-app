@@ -7,7 +7,6 @@ use App\Domain\Scheduling\SchedulingContextLoader;
 use App\Models\Assignment;
 use App\Models\Event;
 use App\Models\Schedule;
-use App\Notifications\AssignmentChanged;
 use App\Support\ShiftDescription;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -22,6 +21,7 @@ class GenerateEvent
     public function __construct(
         private SchedulingContextLoader $loader,
         private ScheduleGenerator $generator,
+        private ScheduleChanges $changes,
     ) {}
 
     /**
@@ -76,7 +76,7 @@ class GenerateEvent
         if ($published) {
             foreach ($created['assignments'] as $assignment) {
                 $assignment->loadMissing('volunteer.user');
-                $assignment->volunteer->user?->notify(new AssignmentChanged(true, ShiftDescription::of($assignment)));
+                $this->changes->record($schedule, $assignment->volunteer->user, true, ShiftDescription::of($assignment));
             }
         }
 

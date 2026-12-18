@@ -2,7 +2,10 @@ import { Link } from '@inertiajs/react';
 import { Badge } from '@/components/ui/badge';
 import { formatShortDate, formatTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { edit as editSchedule } from '@/routes/coord/schedules';
+import {
+    edit as editSchedule,
+    index as schedulesIndex,
+} from '@/routes/coord/schedules';
 
 export type CoverageRow = {
     eventId: number;
@@ -77,14 +80,24 @@ export function CoverageItem({ row }: { row: CoverageRow }) {
                 </p>
             )}
 
-            {row.scheduleId !== null && !complete && (
-                <Link
-                    href={editSchedule(row.scheduleId)}
-                    className="inline-flex min-h-11 items-center text-sm font-medium underline-offset-4 hover:underline"
-                >
-                    Abrir escala
-                </Link>
-            )}
+            {!complete &&
+                (row.scheduleId === null ? (
+                    <Link
+                        href={schedulesIndex({
+                            query: { de: row.date, ate: row.date },
+                        })}
+                        className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
+                    >
+                        Criar escala para esta data
+                    </Link>
+                ) : (
+                    <Link
+                        href={`${editSchedule(row.scheduleId).url}#evento-${row.eventId}`}
+                        className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
+                    >
+                        Preencher lugares
+                    </Link>
+                ))}
         </li>
     );
 }

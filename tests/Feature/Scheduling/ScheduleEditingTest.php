@@ -268,6 +268,9 @@ test('changing a published schedule tells the people affected', function () {
         'lock_version' => $assignment->lock_version,
     ])->assertSessionHasNoErrors();
 
+    Notification::assertNotSentTo($second->user, AssignmentChanged::class);
+    $this->actingAs($this->coordinator)->post(route('coord.schedules.send-changes', $this->scenario->schedule))->assertSessionHasNoErrors();
+
     Notification::assertSentTo($second->user, AssignmentChanged::class, fn ($notification) => $notification->added);
     Notification::assertSentTo($first->user, AssignmentChanged::class, fn ($notification) => ! $notification->added);
 });

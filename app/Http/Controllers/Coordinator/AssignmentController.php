@@ -76,9 +76,23 @@ class AssignmentController extends Controller
 
         $validated = $request->validate(['lock_version' => ['required', 'integer']]);
 
+        $published = $assignment->schedule->isPublished();
+        $undo = [
+            'position_id' => $assignment->position_id,
+            'volunteer_id' => $assignment->volunteer_id,
+            'override_note' => $assignment->override_note,
+        ];
+
         $remove->handle($assignment, (int) $validated['lock_version']);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Voluntário retirado da posição.']);
+        // In a draft nothing was sent, so removing is one tap and can be taken back.
+        Inertia::flash('toast', $published
+            ? ['type' => 'success', 'message' => 'Voluntário retirado da posição. É avisado com as próximas alterações.']
+            : ['type' => 'success', 'message' => 'Voluntário retirado da posição.', 'action' => [
+                'label' => 'Desfazer',
+                'url' => route('coord.assignments.store', absolute: false),
+                'data' => $undo,
+            ]]);
 
         return back();
     }

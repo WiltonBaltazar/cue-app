@@ -174,6 +174,8 @@ Route::middleware(['auth', 'role:coordinator'])
         Route::post('escalas/{schedule}/gerar', [ScheduleController::class, 'generate'])->name('schedules.generate');
         Route::post('escalas/{schedule}/eventos/{event}/gerar', [ScheduleController::class, 'generateEvent'])->name('schedules.generate-event');
         Route::post('escalas/{schedule}/publicar', [ScheduleController::class, 'publish'])->name('schedules.publish');
+        Route::post('escalas/{schedule}/despublicar', [ScheduleController::class, 'unpublish'])->name('schedules.unpublish');
+        Route::post('escalas/{schedule}/enviar-alteracoes', [ScheduleController::class, 'sendChanges'])->name('schedules.send-changes');
         Route::get('escalas/{schedule}/pdf', SchedulePdfController::class)->name('schedules.pdf');
         Route::post('escalas/{schedule}/atribuicoes', BulkAssignmentController::class)->name('schedules.bulk-assignments');
 

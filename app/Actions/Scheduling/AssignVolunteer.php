@@ -11,7 +11,6 @@ use App\Models\Position;
 use App\Models\Schedule;
 use App\Models\User;
 use App\Models\Volunteer;
-use App\Notifications\AssignmentChanged;
 use App\Support\ShiftDescription;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -28,6 +27,7 @@ class AssignVolunteer
         private SchedulingContextLoader $loader,
         private ConstraintChecker $checker,
         private ConcurrencyGuard $guard,
+        private ScheduleChanges $changes,
     ) {}
 
     /**
@@ -101,10 +101,10 @@ class AssignVolunteer
 
         if ($schedule->isPublished()) {
             $shift = ShiftDescription::of($assignment);
-            $volunteer->user?->notify(new AssignmentChanged(true, $shift));
+            $this->changes->record($schedule, $volunteer->user, true, $shift);
 
             if ($previousVolunteer !== null && $previousVolunteer->id !== $volunteer->id) {
-                $previousVolunteer->user?->notify(new AssignmentChanged(false, $shift));
+                $this->changes->record($schedule, $previousVolunteer->user, false, $shift);
             }
         }
 

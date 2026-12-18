@@ -17,6 +17,10 @@ Schedule::command('events:generate')->dailyAt('02:00')->withoutOverlapping();
 // Swap requests stop being actionable once the event starts (US4).
 Schedule::command('swaps:expire')->everyFifteenMinutes()->withoutOverlapping();
 
+// Changes to a published schedule wait so several fixes go out together; never longer
+// than ScheduleChanges::HOLD_MINUTES.
+Schedule::command('schedules:send-changes')->everyMinute()->withoutOverlapping();
+
 // Pauses with a return date end on that date (FR-005a).
 Schedule::command('volunteers:resume-paused')->dailyAt('00:15')->withoutOverlapping();
 

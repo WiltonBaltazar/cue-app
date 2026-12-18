@@ -37,7 +37,7 @@ class EventController extends Controller
 
         $events = Event::query()
             ->betweenDates($month->startOfMonth(), $month->endOfMonth())
-            ->with('positions')
+            ->with(['positions' => fn ($query) => $query->withCount(['assignments' => fn ($query) => $query->active()])])
             ->orderBy('date')
             ->orderBy('starts_at')
             ->get();
@@ -47,7 +47,7 @@ class EventController extends Controller
             'previousMonth' => $month->subMonth()->format('Y-m'),
             'nextMonth' => $month->addMonth()->format('Y-m'),
             'today' => LocalTime::today()->toDateString(),
-            'events' => $events->map(fn (Event $event) => EventPresenter::summary($event))->values(),
+            'events' => $events->map(fn (Event $event) => EventPresenter::withStaffing($event))->values(),
         ]);
     }
 

@@ -139,9 +139,9 @@ export function InstallAppPrompt({ className }: { className?: string }) {
                 aria-hidden="true"
             />
             <div className="space-y-2">
-                <h2 id="install-prompt-title" className="font-medium">
+                <p id="install-prompt-title" className="font-medium">
                     Instale a Cue App no telemóvel
-                </h2>
+                </p>
                 <InstallAppInstructions />
             </div>
             <Button

@@ -191,7 +191,7 @@ describe('PushPrompt', () => {
         const { container } = render(<PushPrompt />);
 
         expect(
-            screen.getByRole('heading', { name: 'Receba os avisos da escala' }),
+            screen.getByRole('region', { name: 'Receba os avisos da escala' }),
         ).toBeInTheDocument();
         expect(await axe(container)).toHaveNoViolations();
 

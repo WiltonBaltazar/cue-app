@@ -49,13 +49,16 @@ test('several assignments can be removed at once without notifying anyone in a d
     Notification::assertNothingSent();
 });
 
-test('removing from a published schedule tells each person', function () {
+test('removing from a published schedule tells each person once the changes are sent', function () {
     $selection = generatedSelection($this);
     $this->actingAs($this->coordinator)->post(route('coord.schedules.publish', $this->scenario->schedule));
     Notification::fake();
 
     $selection = Assignment::query()->get()->map(fn ($a) => ['id' => $a->id, 'lock_version' => $a->lock_version])->all();
     bulk($this, 'remove', $selection)->assertSessionHasNoErrors();
+
+    Notification::assertNothingSent();
+    $this->actingAs($this->coordinator)->post(route('coord.schedules.send-changes', $this->scenario->schedule))->assertSessionHasNoErrors();
 
     Notification::assertSentTimes(AssignmentChanged::class, 2);
 });
@@ -134,6 +137,9 @@ test('replacing in a published schedule tells who leaves and who comes in', func
     bulk($this, 'replace', [['id' => $leaving->id, 'lock_version' => $leaving->lock_version]])->assertSessionHasNoErrors();
 
     $newcomer = Assignment::query()->with('volunteer.user')->latest('id')->firstOrFail();
+
+    Notification::assertNothingSent();
+    $this->actingAs($this->coordinator)->post(route('coord.schedules.send-changes', $this->scenario->schedule))->assertSessionHasNoErrors();
 
     Notification::assertSentTo($leaving->volunteer->user, AssignmentChanged::class, fn (AssignmentChanged $n) => ! $n->added);
     Notification::assertSentTo($newcomer->volunteer->user, AssignmentChanged::class, fn (AssignmentChanged $n) => $n->added);

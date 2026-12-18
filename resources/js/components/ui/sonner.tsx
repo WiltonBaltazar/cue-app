@@ -12,6 +12,9 @@ function Toaster({ ...props }: ToasterProps) {
             theme={appearance}
             className="toaster group"
             position="bottom-right"
+            // Clear of sticky footers such as the schedule's "Publicar" bar.
+            offset={{ bottom: 88 }}
+            mobileOffset={{ bottom: 88 }}
             style={
                 {
                     '--normal-bg': 'var(--popover)',

@@ -39,26 +39,31 @@ import { index as swaps } from '@/routes/coord/swaps';
 import { index as teamRoles } from '@/routes/coord/team-roles';
 import { index as templates } from '@/routes/coord/templates';
 import { index as volunteers } from '@/routes/coord/volunteers';
-import type { BreadcrumbItem, NavItem } from '@/types';
+import type { BreadcrumbItem, NavGroup, NavItem } from '@/types';
 
 /**
- * Coordinator navigation; each user story adds its section (registrations,
- * events, schedules, swaps, overview) as it lands.
+ * Coordinator navigation, grouped by job: building schedules first, then the calendar
+ * they are built from, the team, and settings.
  */
-const navItems: NavItem[] = [
-    { title: 'Painel', href: dashboard(), icon: LayoutGrid },
+const scheduling: NavItem[] = [
     { title: 'Escalas', href: schedules(), icon: CalendarRange },
-    { title: 'Trocas', href: swaps(), icon: ArrowLeftRight },
     { title: 'Cobertura', href: coverage(), icon: ChartColumn },
     { title: 'Disponibilidade', href: availability(), icon: Grid3x3 },
+    { title: 'Trocas', href: swaps(), icon: ArrowLeftRight },
+];
+const calendar: NavItem[] = [
     { title: 'Eventos', href: events(), icon: CalendarDays },
-    { title: 'Actividades', href: templates(), icon: Repeat },
-    { title: 'Cadastros', href: registrations(), icon: ClipboardList },
+    { title: 'Actividades recorrentes', href: templates(), icon: Repeat },
+];
+const team: NavItem[] = [
     { title: 'Voluntários', href: volunteers(), icon: Users },
-    { title: 'Sugestões', href: suggestions(), icon: Lightbulb },
+    { title: 'Cadastros', href: registrations(), icon: ClipboardList },
     { title: 'Funções', href: teamRoles(), icon: BriefcaseBusiness },
-    { title: 'Declaração', href: consent(), icon: FileText },
+    { title: 'Sugestões', href: suggestions(), icon: Lightbulb },
+];
+const admin: NavItem[] = [
     { title: 'Definições', href: settings(), icon: Settings },
+    { title: 'Declaração', href: consent(), icon: FileText },
     { title: 'Auditoria', href: audit(), icon: History },
 ];
 
@@ -85,16 +90,31 @@ export default function CoordinatorLayout({
               },
           ];
     // Right after "Painel": what concerns the coordinator personally.
-    const items = [navItems[0], ...ownItems, ...navItems.slice(1)];
+    const groups: NavGroup[] = [
+        {
+            label: 'Gestão',
+            items: [
+                { title: 'Painel', href: dashboard(), icon: LayoutGrid },
+                ...ownItems,
+            ],
+        },
+        { label: 'Escalar', items: scheduling },
+        { label: 'Calendário', items: calendar },
+        { label: 'Equipa', items: team },
+        { label: 'Configuração', items: admin },
+    ];
 
     return (
         <AppShell variant="sidebar">
-            <AppSidebar items={items} homeHref={dashboard()} />
+            <AppSidebar groups={groups} homeHref={dashboard()} />
             <AppContent variant="sidebar" className="min-w-0 overflow-x-clip">
                 <AppSidebarHeader breadcrumbs={breadcrumbs} />
-                <InstallAppPrompt className="m-4 mb-0" />
-                <PushPrompt className="m-4 mb-0" />
                 {children}
+                {/* After the page, so the work comes first; they are an offer, not the task. */}
+                <div className="mt-auto space-y-4 p-4 empty:hidden lg:max-w-3xl">
+                    <InstallAppPrompt />
+                    <PushPrompt />
+                </div>
             </AppContent>
         </AppShell>
     );

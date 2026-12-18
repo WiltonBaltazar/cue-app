@@ -11,6 +11,12 @@ export type AppVariant = 'header' | 'sidebar';
 export type FlashToast = {
     type: 'success' | 'info' | 'warning' | 'error';
     message: string;
+    /** A follow-up the server offers, e.g. "Desfazer" posting the removed assignment back. */
+    action?: {
+        label: string;
+        url: string;
+        data: Record<string, string | number | boolean | null>;
+    };
 };
 
 export type AuthLayoutProps = {

@@ -24,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $created_by
  * @property int|null $published_by
  * @property CarbonImmutable|null $published_at
+ * @property CarbonImmutable|null $generated_at
  * @property list<array{positionId: int, eventId: int, label: string, missing: int, suggestions: list<array{volunteerId: int, violations: list<string>}>}>|null $generation_report see GapReport::toArray()
  */
 class Schedule extends Model
@@ -50,6 +51,7 @@ class Schedule extends Model
             'ends_on' => 'immutable_date:Y-m-d',
             'status' => ScheduleStatus::class,
             'published_at' => 'immutable_datetime',
+            'generated_at' => 'immutable_datetime',
             'generation_report' => 'array',
         ];
     }
@@ -70,6 +72,14 @@ class Schedule extends Model
     public function assignments(): HasMany
     {
         return $this->hasMany(Assignment::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function publisher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'published_by');
     }
 
     /**

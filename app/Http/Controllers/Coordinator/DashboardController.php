@@ -5,9 +5,13 @@ namespace App\Http\Controllers\Coordinator;
 use App\Domain\Overview\CoverageReport;
 use App\Enums\AssignmentStatus;
 use App\Enums\SwapStatus;
+use App\Enums\VolunteerStatus;
 use App\Http\Controllers\Controller;
+use App\Models\ActivityTemplate;
 use App\Models\Assignment;
+use App\Models\Schedule;
 use App\Models\SwapRequest;
+use App\Models\TeamRole;
 use App\Models\Volunteer;
 use App\Support\LocalTime;
 use App\Support\ShiftDescription;
@@ -65,6 +69,13 @@ class DashboardController extends Controller
             'needsReplacement' => $needsReplacement,
             'gaps' => $coverage->gapsBetween($today, $today->addDays(self::GAP_DAYS)),
             'gapDays' => self::GAP_DAYS,
+            // First-run checklist: what a schedule needs before it can be generated.
+            'setup' => [
+                'roles' => TeamRole::query()->exists(),
+                'volunteers' => Volunteer::query()->where('status', VolunteerStatus::Active)->exists(),
+                'activities' => ActivityTemplate::query()->exists(),
+                'schedules' => Schedule::query()->exists(),
+            ],
         ]);
     }
 }

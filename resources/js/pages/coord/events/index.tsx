@@ -49,12 +49,26 @@ function monthCells(month: string): (string | null)[] {
     return cells;
 }
 
+function staffing(event: EventSummary): string | null {
+    if (event.status === 'cancelled' || event.filledPeople === undefined) {
+        return null;
+    }
+
+    return `${event.filledPeople}/${event.requiredPeople}`;
+}
+
 function EventChip({ event }: { event: EventSummary }) {
+    const label = staffing(event);
+    const short =
+        event.filledPeople !== undefined &&
+        event.filledPeople < event.requiredPeople;
+
     return (
         <Link
             href={show(event.id)}
+            title={`${event.startTime} ${event.name}`}
             className={cn(
-                'block truncate rounded px-1.5 py-1 text-xs hover:underline',
+                'block rounded px-1.5 py-1 text-xs leading-snug break-words hover:underline',
                 event.status === 'cancelled'
                     ? 'bg-muted text-muted-foreground line-through'
                     : event.type === 'special'
@@ -62,7 +76,22 @@ function EventChip({ event }: { event: EventSummary }) {
                       : 'bg-primary/10',
             )}
         >
-            {event.startTime} {event.name}
+            <span className="line-clamp-2">
+                {event.startTime} {event.name}
+            </span>
+            {label && (
+                <span
+                    className={cn(
+                        'mt-0.5 block font-medium tabular-nums',
+                        short
+                            ? 'text-red-700 dark:text-red-400'
+                            : 'text-muted-foreground',
+                    )}
+                >
+                    {label}
+                    <span className="sr-only"> pessoas escaladas</span>
+                </span>
+            )}
         </Link>
     );
 }
@@ -161,7 +190,9 @@ export default function EventsIndex({
                                     </span>
                                     <span className="text-sm text-muted-foreground">
                                         {event.startTime}–{event.endTime} ·{' '}
-                                        {event.requiredPeople} pessoas
+                                        {staffing(event) ??
+                                            event.requiredPeople}{' '}
+                                        pessoas
                                     </span>
                                 </span>
                                 {event.status === 'cancelled' && (

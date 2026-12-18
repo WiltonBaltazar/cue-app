@@ -67,9 +67,9 @@ export function PushPrompt({ className }: { className?: string }) {
                 aria-hidden="true"
             />
             <div className="space-y-2">
-                <h2 id="push-prompt-title" className="font-medium">
+                <p id="push-prompt-title" className="font-medium">
                     Receba os avisos da escala
-                </h2>
+                </p>
                 {state === 'needs-install' ? (
                     <p className="text-sm text-muted-foreground">
                         No iPhone, as notificações só funcionam com a Cue App no

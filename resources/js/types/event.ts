@@ -14,6 +14,8 @@ export type EventSummary = {
     statusLabel: string;
     isCustomized: boolean;
     requiredPeople: number;
+    /** Only on the calendar: places filled in its schedule. */
+    filledPeople?: number;
 };
 
 export type EventPositionDetail = {

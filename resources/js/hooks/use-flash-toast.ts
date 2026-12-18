@@ -13,7 +13,21 @@ export function useFlashToast(): void {
                 return;
             }
 
-            toast[data.type](data.message);
+            const action = data.action;
+
+            toast[data.type](data.message, {
+                // A toast with an undo stays long enough to be reached on a phone.
+                duration: action ? 8000 : undefined,
+                action: action
+                    ? {
+                          label: action.label,
+                          onClick: () =>
+                              router.post(action.url, action.data, {
+                                  preserveScroll: true,
+                              }),
+                      }
+                    : undefined,
+            });
         });
     }, []);
 }

@@ -226,7 +226,9 @@ export default function EventShow({
                                 </Button>
                             ) : (
                                 <Button asChild className="min-h-11">
-                                    <Link href={editSchedule(schedule.id)}>
+                                    <Link
+                                        href={`${editSchedule(schedule.id).url}#evento-${event.id}`}
+                                    >
                                         <UserPlus aria-hidden="true" />
                                         Escolher voluntários
                                     </Link>
@@ -243,6 +245,13 @@ export default function EventShow({
                                 </Button>
                             )}
                         </div>
+                        {schedule !== null && !schedule.singleEvent && (
+                            <p className="text-sm text-muted-foreground">
+                                Uma escala só para este evento tira-o da escala
+                                do período e publica-se à parte. Use-a para um
+                                evento extraordinário.
+                            </p>
+                        )}
                         <InputError
                             message={
                                 (

@@ -11,17 +11,17 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import type { NavItem } from '@/types';
+import type { NavGroup, NavItem } from '@/types';
 
 type Props = {
-    items: NavItem[];
+    groups: NavGroup[];
     homeHref: NavItem['href'];
 };
 
 /**
  * Sidebar on desktop; the shadcn Sidebar turns into a drawer on phones.
  */
-export function AppSidebar({ items, homeHref }: Props) {
+export function AppSidebar({ groups, homeHref }: Props) {
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -37,7 +37,7 @@ export function AppSidebar({ items, homeHref }: Props) {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={items} />
+                <NavMain groups={groups} />
             </SidebarContent>
 
             <SidebarFooter>

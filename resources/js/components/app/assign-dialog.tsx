@@ -169,9 +169,22 @@ export function AssignDialog({
                     </div>
                 )}
                 {query.isError && (
-                    <p className="text-sm text-red-600">
+                    <div
+                        role="alert"
+                        className="flex flex-wrap items-center gap-3 text-sm text-red-700 dark:text-red-400"
+                    >
                         Não foi possível carregar os candidatos.
-                    </p>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="min-h-11"
+                            disabled={query.isFetching}
+                            onClick={() => void query.refetch()}
+                        >
+                            {query.isFetching && <Spinner />}
+                            Tentar de novo
+                        </Button>
+                    </div>
                 )}
 
                 {query.data && (

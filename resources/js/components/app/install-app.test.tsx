@@ -54,7 +54,7 @@ describe('InstallAppPrompt', () => {
         const { container } = render(<InstallAppPrompt />);
 
         expect(
-            screen.getByRole('heading', {
+            screen.getByRole('region', {
                 name: 'Instale a Cue App no telemóvel',
             }),
         ).toBeInTheDocument();

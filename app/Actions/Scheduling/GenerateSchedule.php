@@ -72,6 +72,7 @@ class GenerateSchedule
             }
 
             $schedule->generation_report = $result['gaps']->toArray();
+            $schedule->generated_at = now();
             $schedule->save();
 
             return ['created' => count($result['assignments']), 'missing' => $result['gaps']->missingCount()];

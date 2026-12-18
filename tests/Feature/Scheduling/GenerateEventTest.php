@@ -122,6 +122,9 @@ test('on a published schedule only empty places are filled and those people are 
 
     expect(Assignment::query()->where('event_id', $event->id)->count())->toBe(1)
         ->and(Assignment::query()->where('event_id', $this->scenario->event->id)->count())->toBe(2);
+    Notification::assertNothingSent();
+    $this->actingAs($this->coordinator)->post(route('coord.schedules.send-changes', $this->scenario->schedule))->assertSessionHasNoErrors();
+
     Notification::assertSentTimes(AssignmentChanged::class, 1);
 });
 

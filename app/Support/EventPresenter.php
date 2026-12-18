@@ -32,6 +32,19 @@ class EventPresenter
     }
 
     /**
+     * Summary plus how many places are filled, for the calendar.
+     *
+     * @return array<string, mixed>
+     */
+    public static function withStaffing(Event $event): array
+    {
+        return [
+            ...self::summary($event),
+            'filledPeople' => $event->positions->sum(fn ($position) => min($position->quantity, (int) $position->getAttribute('assignments_count'))),
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public static function full(Event $event): array
