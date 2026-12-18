@@ -10,7 +10,7 @@ ARG DEBIAN_FRONTEND=noninteractive
 # repository so it matches the server (Debian's client is 15, too old for a 17 server).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        nginx supervisor curl unzip ca-certificates gnupg \
+        nginx supervisor curl unzip git ca-certificates gnupg \
     && install -d /usr/share/postgresql-common/pgdg \
     && curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
         -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
