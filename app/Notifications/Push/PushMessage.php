@@ -6,8 +6,9 @@ use NotificationChannels\WebPush\WebPushMessageInterface;
 
 /**
  * The exact payload the service worker reads (contracts/notifications.md). Kept flat and
- * minimal on purpose: title, short body, in-app path, tag and type, plus optional actions.
- * Nothing else may be added here (Principle V).
+ * minimal on purpose: title, short body, in-app path, tag and type, plus optional actions, the
+ * in-app notification's id and the unread count for the app icon. Nothing else may be added
+ * here (Principle V).
  */
 final readonly class PushMessage implements WebPushMessageInterface
 {
@@ -25,6 +26,8 @@ final readonly class PushMessage implements WebPushMessageInterface
         public int $ttl,
         public string $urgency,
         public array $actions = [],
+        public ?string $id = null,
+        public ?int $unread = null,
     ) {}
 
     /**
@@ -39,7 +42,9 @@ final readonly class PushMessage implements WebPushMessageInterface
             'tag' => $this->tag,
             'type' => $this->type,
             'actions' => $this->actions,
-        ], fn (mixed $value): bool => $value !== []);
+            'id' => $this->id,
+            'unread' => $this->unread,
+        ], fn (mixed $value): bool => $value !== [] && $value !== null);
     }
 
     /**

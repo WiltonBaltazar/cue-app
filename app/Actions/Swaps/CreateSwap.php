@@ -58,7 +58,7 @@ class CreateSwap
 
         Notification::send(
             $recipients->map(fn (Volunteer $volunteer) => $volunteer->user)->filter(),
-            new SwapRequested($requester->shortName(), ShiftDescription::of($assignment), $swap->is_urgent),
+            new SwapRequested($requester->shortName(), ShiftDescription::of($assignment), $swap->is_urgent, $swap->id),
         );
 
         return $swap;

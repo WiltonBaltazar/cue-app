@@ -7,7 +7,7 @@ namespace App\Notifications;
  */
 class SwapRequested extends AppNotification
 {
-    public function __construct(public string $requesterShortName, public string $shift, public bool $urgent) {}
+    public function __construct(public string $requesterShortName, public string $shift, public bool $urgent, public ?int $swapId = null) {}
 
     public static function type(): string
     {
@@ -26,7 +26,7 @@ class SwapRequested extends AppNotification
 
     public function url(): string
     {
-        return '/trocas';
+        return $this->swapId === null ? '/trocas' : "/trocas#troca-{$this->swapId}";
     }
 
     public function pushUrgency(): string

@@ -72,7 +72,7 @@ function publishedShift(): Assignment
     ]);
 }
 
-test('a notification is pushed with only title, short body, in-app url, tag and type', function () {
+test('a notification is pushed with only title, short body, in-app url, tag, type, its id and the unread count', function () {
     $sent = fakePushService();
     $user = User::factory()->create();
     subscribeDevice($user);
@@ -81,8 +81,11 @@ test('a notification is pushed with only title, short body, in-app url, tag and 
 
     expect($sent)->toHaveCount(1);
     $payload = $sent[0]['payload'];
-    expect(array_keys($payload))->toBe(['title', 'body', 'url', 'tag', 'type'])
+    expect(array_keys($payload))->toBe(['title', 'body', 'url', 'tag', 'type', 'id', 'unread'])
         ->and($payload['type'])->toBe('schedule_published')
+        ->and($payload['id'])->toBe($user->notifications()->value('id'))
+        ->and($payload['tag'])->toBe('schedule_published-'.$payload['id'])
+        ->and($payload['unread'])->toBe(1)
         ->and($payload['url'])->toBe('/minha-escala')
         ->and(mb_strlen($payload['body']))->toBeLessThanOrEqual(120)
         ->and($sent[0]['options'])->toBe(['TTL' => 86400, 'urgency' => 'normal']);

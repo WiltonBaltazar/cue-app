@@ -21,7 +21,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('notifications.unread-count');
 Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 Route::post('notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+Route::post('notifications/{notification}/unread', [NotificationController::class, 'markUnread'])->name('notifications.unread');
 
 // This device's Web Push subscription (US6).
 Route::post('push-subscriptions', [PushSubscriptionController::class, 'store'])->name('push-subscriptions.store');

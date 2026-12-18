@@ -37,12 +37,20 @@ type PushPayload = {
     tag?: string;
     type?: string;
     actions?: { action: string; title: string; url: string }[];
+    /** The in-app notification's id: tapping the push marks it read. */
+    id?: string;
+    /** Unread notifications, for the badge on the app icon. */
+    unread?: number;
 };
 
 type NotificationData = {
     url: string;
     actions: Record<string, string>;
+    id?: string;
 };
+
+/** Message open windows receive when a push arrives, so the bell refreshes. */
+const NOTIFICATIONS_CHANGED = 'notifications:changed';
 
 // The PWA plugin lists the web manifest relative to the worker ("/"), but it is
 // served from /build/. Left as is, it 404s and the worker never installs, which
@@ -116,6 +124,7 @@ self.addEventListener('push', (event) => {
     }
 
     const data: NotificationData = {
+        id: payload.id,
         url: payload.url ?? '/',
         actions: Object.fromEntries(
             (payload.actions ?? []).map((action) => [
@@ -141,8 +150,40 @@ self.addEventListener('push', (event) => {
         })),
     };
 
-    event.waitUntil(self.registration.showNotification(payload.title, options));
+    event.waitUntil(
+        Promise.all([
+            self.registration.showNotification(payload.title, options),
+            setBadge(payload.unread),
+            tellWindows(),
+        ]),
+    );
 });
+
+/** The number on the installed app's icon, where the platform supports it. */
+async function setBadge(count: number | undefined): Promise<void> {
+    const nav = self.navigator as Navigator & {
+        setAppBadge?: (count?: number) => Promise<void>;
+        clearAppBadge?: () => Promise<void>;
+    };
+
+    if (count === undefined || !nav.setAppBadge) {
+        return;
+    }
+
+    try {
+        await (count > 0 ? nav.setAppBadge(count) : nav.clearAppBadge?.());
+    } catch {
+        // Not allowed here (e.g. not installed): the bell still shows the count.
+    }
+}
+
+async function tellWindows(): Promise<void> {
+    const windows = await self.clients.matchAll({ type: 'window' });
+
+    for (const client of windows) {
+        client.postMessage({ type: NOTIFICATIONS_CHANGED });
+    }
+}
 
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
@@ -155,6 +196,11 @@ self.addEventListener('notificationclick', (event) => {
     // Only ever open pages of this app.
     if (target.origin !== self.location.origin) {
         return;
+    }
+
+    // The server marks the in-app copy read and drops the parameter again.
+    if (data?.id) {
+        target.searchParams.set('notificacao', data.id);
     }
 
     event.waitUntil(openInApp(target.href));

@@ -43,7 +43,10 @@ function SwapRow({
     footer?: ReactNode;
 }) {
     return (
-        <li className="px-4 py-3">
+        <li
+            id={`troca-${swap.id}`}
+            className="scroll-mt-20 px-4 py-3 target:bg-primary/5"
+        >
             <div className="flex items-center gap-3">
                 <DateBlock date={swap.date} />
                 <div className="min-w-0 flex-1">

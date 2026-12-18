@@ -138,3 +138,57 @@ export function formatMonth(date: string): string {
         toDate(`${date}T12:00:00Z`),
     );
 }
+
+/** The Mozambique calendar day of a moment, as "YYYY-MM-DD". */
+function localDay(value: DateInput): string {
+    return new Intl.DateTimeFormat('en-CA', {
+        timeZone: DISPLAY_TIME_ZONE,
+    }).format(toDate(value));
+}
+
+/**
+ * How long ago, the way messaging apps say it: "agora", "há 5 min", "há 3 h" today, then
+ * "ontem, 17:15", the weekday this week, and the date after that.
+ */
+export function formatAgo(value: DateInput, now: Date = new Date()): string {
+    const date = toDate(value);
+    const minutes = Math.floor((now.getTime() - date.getTime()) / 60_000);
+    const days = -daysUntil(localDay(date), now);
+
+    if (minutes < 1) {
+        return 'agora';
+    }
+
+    if (days === 0) {
+        return minutes < 60
+            ? `há ${minutes} min`
+            : `há ${Math.floor(minutes / 60)} h`;
+    }
+
+    if (days === 1) {
+        return `ontem, ${formatTime(date)}`;
+    }
+
+    if (days < 7) {
+        return `${formatter({ weekday: 'long' }).format(date)}, ${formatTime(date)}`;
+    }
+
+    return formatter({ day: 'numeric', month: 'short' }).format(date);
+}
+
+export type DayGroup = 'Hoje' | 'Ontem' | 'Esta semana' | 'Anteriores';
+
+/** Which heading a moment falls under in a notification list. */
+export function dayGroup(value: DateInput, now: Date = new Date()): DayGroup {
+    const days = -daysUntil(localDay(value), now);
+
+    if (days <= 0) {
+        return 'Hoje';
+    }
+
+    if (days === 1) {
+        return 'Ontem';
+    }
+
+    return days < 7 ? 'Esta semana' : 'Anteriores';
+}

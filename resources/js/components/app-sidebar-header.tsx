@@ -1,7 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import { Smartphone } from 'lucide-react';
 import { NotificationBell } from '@/components/app/notification-bell';
-import { PushButton } from '@/components/app/push-prompt';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -38,7 +37,6 @@ export function AppSidebarHeader({
                         </Link>
                     </Button>
                 )}
-                <PushButton />
                 <NotificationBell />
             </div>
         </header>

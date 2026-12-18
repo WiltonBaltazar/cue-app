@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Notifications\DatabaseNotification;
 
@@ -21,9 +22,13 @@ class NotificationController extends Controller
         return response()->json(['count' => $user->unreadNotifications()->count()]);
     }
 
-    public function index(#[CurrentUser] User $user): JsonResponse
+    /**
+     * Newest first, 20 a page; "?filtro=por-ler" lists only unread ones.
+     */
+    public function index(Request $request, #[CurrentUser] User $user): JsonResponse
     {
-        $page = $user->notifications()->simplePaginate(self::PER_PAGE);
+        $query = $request->query('filtro') === 'por-ler' ? $user->unreadNotifications() : $user->notifications();
+        $page = $query->simplePaginate(self::PER_PAGE);
 
         return response()->json([
             'data' => collect($page->items())->map(fn (DatabaseNotification $notification): array => [
@@ -42,6 +47,20 @@ class NotificationController extends Controller
     public function markRead(#[CurrentUser] User $user, string $notification): Response
     {
         $user->notifications()->whereKey($notification)->firstOrFail()->markAsRead();
+
+        return response()->noContent();
+    }
+
+    public function markUnread(#[CurrentUser] User $user, string $notification): Response
+    {
+        $user->notifications()->whereKey($notification)->firstOrFail()->markAsUnread();
+
+        return response()->noContent();
+    }
+
+    public function markAllRead(#[CurrentUser] User $user): Response
+    {
+        $user->unreadNotifications()->update(['read_at' => now()]);
 
         return response()->noContent();
     }

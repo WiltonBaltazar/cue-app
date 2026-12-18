@@ -112,10 +112,10 @@ export function PushPrompt({ className }: { className?: string }) {
 }
 
 /**
- * Header button that turns on push on this device, still there after the
- * prompt was dismissed. Shown only while push can be turned on.
+ * One line at the top of the notifications list: turns on push on this device, still
+ * there after the prompt was dismissed. Shown only while push can be turned on.
  */
-export function PushButton({ className }: { className?: string }) {
+export function PushOffer({ className }: { className?: string }) {
     const { state, busy, subscribe } = usePushSubscription();
 
     if (state !== 'available') {
@@ -123,16 +123,28 @@ export function PushButton({ className }: { className?: string }) {
     }
 
     return (
-        <Button
-            variant="ghost"
-            size="icon"
-            className={cn('size-11', className)}
-            disabled={busy}
-            onClick={() => void enablePush(subscribe)}
-            aria-label="Activar notificações"
-            title="Activar notificações"
+        <div
+            className={cn(
+                'flex items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2',
+                className,
+            )}
         >
-            <BellPlus aria-hidden="true" />
-        </Button>
+            <BellPlus
+                className="size-4 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+            />
+            <p className="mr-auto text-sm">
+                Receba-as também com a app fechada.
+            </p>
+            <Button
+                size="sm"
+                variant="outline"
+                className="min-h-9"
+                disabled={busy}
+                onClick={() => void enablePush(subscribe)}
+            >
+                Activar
+            </Button>
+        </div>
     );
 }

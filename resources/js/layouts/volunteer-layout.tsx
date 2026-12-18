@@ -11,7 +11,7 @@ import type { PropsWithChildren } from 'react';
 import AppLogo from '@/components/app-logo';
 import { NotificationBell } from '@/components/app/notification-bell';
 import { InstallAppPrompt } from '@/components/app/install-app';
-import { PushButton, PushPrompt } from '@/components/app/push-prompt';
+import { PushPrompt } from '@/components/app/push-prompt';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -103,7 +103,6 @@ export default function VolunteerLayout({ children }: PropsWithChildren) {
                     <div className="ml-auto flex items-center gap-1">
                         {viewing === null ? (
                             <>
-                                <PushButton />
                                 <NotificationBell />
                             </>
                         ) : (

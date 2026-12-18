@@ -78,6 +78,9 @@ Route::middleware('auth')->group(function () {
     Route::get('perfil/dados', [VolunteerProfileController::class, 'edit'])->name('volunteer.profile.edit');
     Route::put('perfil/dados', [VolunteerProfileController::class, 'update'])->name('volunteer.profile.update');
 
+    // Every notification, for coordinators and volunteers alike; phones open it from the bell.
+    Route::inertia('notificacoes', 'notifications/index')->name('notifications.index');
+
     // Coordinators have notification preferences too (FR-025).
     Route::get('perfil/notificacoes', [NotificationPreferenceController::class, 'edit'])->name('notification-preferences.edit');
     Route::put('perfil/notificacoes', [NotificationPreferenceController::class, 'update'])->name('notification-preferences.update');
