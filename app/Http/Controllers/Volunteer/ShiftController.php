@@ -27,18 +27,25 @@ class ShiftController extends Controller
 {
     public function index(#[CurrentUser] User $user): Response
     {
+        $volunteerId = $user->volunteer?->id;
+
         return Inertia::render('volunteer/shifts/index', [
             'shifts' => $user->volunteer === null ? [] : VolunteerShifts::upcoming($user->volunteer),
-            // Published schedules still running, to see or download in full.
+            // Every published schedule still running, to see or download in full; the
+            // count marks the ones the volunteer is on.
             'schedules' => Schedule::query()
                 ->published()
                 ->where('ends_on', '>=', LocalTime::today()->toDateString())
+                ->withCount(['assignments as my_shifts_count' => fn ($query) => $query
+                    ->active()
+                    ->where('volunteer_id', $volunteerId ?? 0)])
                 ->orderBy('starts_on')
                 ->get()
                 ->map(fn (Schedule $schedule) => [
                     'id' => $schedule->id,
                     'startsOn' => $schedule->starts_on->toDateString(),
                     'endsOn' => $schedule->ends_on->toDateString(),
+                    'myShifts' => (int) $schedule->getAttribute('my_shifts_count'),
                 ])
                 ->values(),
         ]);

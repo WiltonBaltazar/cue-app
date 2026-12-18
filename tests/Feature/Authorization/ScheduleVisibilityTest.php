@@ -171,3 +171,20 @@ test('volunteers download the published schedule as a PDF with first and last na
         ->not->toContain('Pedro')
         ->not->toContain((string) $this->colleague->user?->phone);
 });
+
+test('volunteers see every published schedule, marked when they are on it', function () {
+    $this->actingAs($this->coordinator)->post(route('coord.schedules.publish', $this->scenario->schedule));
+    $outsider = $this->scenario->volunteer(attributes: ['full_name' => 'Rita Cossa']);
+
+    $this->actingAs($this->me->user)
+        ->get(route('volunteer.shifts.index'))
+        ->assertInertia(fn ($page) => $page
+            ->where('schedules.0.id', $this->scenario->schedule->id)
+            ->where('schedules.0.myShifts', 1));
+
+    $this->actingAs($outsider->user)
+        ->get(route('volunteer.shifts.index'))
+        ->assertInertia(fn ($page) => $page
+            ->where('schedules.0.id', $this->scenario->schedule->id)
+            ->where('schedules.0.myShifts', 0));
+});

@@ -2,7 +2,9 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { Download } from 'lucide-react';
 import { ShiftCard } from '@/components/app/shift-card';
 import type { Shift } from '@/components/app/shift-card';
+import { Badge } from '@/components/ui/badge';
 import { formatDate, formatMonth } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { index as absences } from '@/routes/absences';
 import { pdf as schedulePdf, show as showSchedule } from '@/routes/schedules';
 import { edit as volunteerData } from '@/routes/volunteer/profile';
@@ -22,7 +24,13 @@ function byMonth(shifts: Shift[]): { month: string; shifts: Shift[] }[] {
     }));
 }
 
-type PublishedSchedule = { id: number; startsOn: string; endsOn: string };
+type PublishedSchedule = {
+    id: number;
+    startsOn: string;
+    endsOn: string;
+    /** The viewer's confirmed shifts in it; 0 means they are not on this one. */
+    myShifts: number;
+};
 
 export default function MyShifts({
     shifts,
@@ -78,24 +86,54 @@ export default function MyShifts({
             {schedules.length > 0 && (
                 <section className="mt-6">
                     <h2 className="font-display text-xl font-semibold">
-                        Escala completa
+                        Escalas publicadas
                     </h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        Pode ver todas as escalas da equipa. As que têm turnos
+                        seus estão assinaladas.
+                    </p>
                     <ul className="mt-3 divide-y overflow-hidden rounded-2xl border bg-card">
                         {schedules.map((schedule) => (
                             <li
                                 key={schedule.id}
-                                className="flex flex-wrap items-center justify-between gap-2 p-4"
+                                className={cn(
+                                    'flex flex-wrap items-center justify-between gap-2 border-l-4 p-4',
+                                    schedule.myShifts > 0
+                                        ? 'border-l-primary'
+                                        : 'border-l-transparent',
+                                )}
                             >
-                                <Link
-                                    href={showSchedule(schedule.id)}
-                                    className="min-h-11 content-center font-medium underline-offset-4 hover:underline"
-                                >
-                                    {formatDate(
-                                        `${schedule.startsOn}T12:00:00Z`,
-                                    )}{' '}
-                                    –{' '}
-                                    {formatDate(`${schedule.endsOn}T12:00:00Z`)}
-                                </Link>
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                    <Link
+                                        href={showSchedule(schedule.id)}
+                                        className={cn(
+                                            'min-h-11 content-center underline-offset-4 hover:underline',
+                                            schedule.myShifts > 0
+                                                ? 'font-semibold'
+                                                : 'font-medium text-muted-foreground',
+                                        )}
+                                    >
+                                        {formatDate(
+                                            `${schedule.startsOn}T12:00:00Z`,
+                                        )}{' '}
+                                        –{' '}
+                                        {formatDate(
+                                            `${schedule.endsOn}T12:00:00Z`,
+                                        )}
+                                    </Link>
+                                    {schedule.myShifts > 0 ? (
+                                        <Badge>
+                                            Está escalado ·{' '}
+                                            {schedule.myShifts === 1
+                                                ? '1 turno'
+                                                : `${schedule.myShifts} turnos`}
+                                        </Badge>
+                                    ) : (
+                                        <Badge variant="outline">
+                                            Sem turnos seus
+                                        </Badge>
+                                    )}
+                                </div>
                                 <a
                                     href={schedulePdf(schedule.id).url}
                                     className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary underline underline-offset-4"
